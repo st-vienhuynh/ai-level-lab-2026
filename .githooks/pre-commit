@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Block the commit when staged changes contain a secret.
+set -euo pipefail
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed; install it before committing." >&2
+  exit 1
+fi
+
+gitleaks git --staged --redact --no-banner --exit-code 1
