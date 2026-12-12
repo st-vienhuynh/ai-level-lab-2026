@@ -13,6 +13,18 @@ php artisan migrate
 ./scripts/install-hooks.sh   # gitleaks pre-commit hook
 ```
 
+## Sandbox (Dev Container)
+The agent, PHP, MySQL and Redis run in `.devcontainer/` (same image as CI). Open the repo with
+"Reopen in Container" (VS Code Dev Containers) or run:
+```bash
+docker compose -f .devcontainer/docker-compose.yml up -d --build
+docker compose -f .devcontainer/docker-compose.yml exec app bash .devcontainer/post-create.sh
+docker compose -f .devcontainer/docker-compose.yml exec app bash   # shell inside the sandbox
+```
+Nothing from the host is mounted except the repo: no SSH keys, cloud credentials or other projects.
+The DB passwords in `docker-compose.yml` are throwaway values for the container network only.
+Tests always use in-memory sqlite (`phpunit.xml` forces it), so they never touch the sandbox database.
+
 ## Sample feature
 `php artisan lab:import-csv <file>.csv` queues the import of `storage/app/private/imports/<file>.csv`
 (header `name,email`) into `contacts`, tracking status and metrics in `import_jobs`.

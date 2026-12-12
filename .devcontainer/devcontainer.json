@@ -1,0 +1,9 @@
+{
+  "name": "ai-level-lab",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "lab",
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "forwardPorts": [8000]
+}
