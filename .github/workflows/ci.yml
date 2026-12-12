@@ -22,16 +22,21 @@ jobs:
             git /repo --redact --no-banner --exit-code 1
 
   quality:
-    name: Pint, PHPStan, Pest
+    name: Pint, PHPStan, Pest (sandbox image)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          coverage: none
-      - run: composer install --no-interaction --no-progress --prefer-dist
-      - run: cp .env.example .env && php artisan key:generate
-      - run: ./vendor/bin/pint --test
-      - run: ./vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-      - run: ./vendor/bin/pest
+      - name: Build the sandbox image used by the Dev Container
+        run: docker build -t lab-sandbox -f .devcontainer/Dockerfile .
+      - name: Run checks inside the sandbox image
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD":/workspace -w /workspace lab-sandbox bash -c '
+              set -e
+              composer install --no-interaction --no-progress --prefer-dist
+              cp .env.example .env
+              php artisan key:generate --no-interaction
+              ./vendor/bin/pint --test
+              ./vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+              ./vendor/bin/pest
+            '
