@@ -11,6 +11,8 @@ services:
     volumes:
       # Mount the repo root (not a sub-folder) so git worktrees keep working.
       - ..:/workspace:cached
+      # Claude login for the agent inside the sandbox; stays in this volume.
+      - claude-config:/home/lab/.claude
     environment:
       DB_CONNECTION: mysql
       DB_HOST: mysql
@@ -47,3 +49,4 @@ services:
 
 volumes:
   mysql-data:
+  claude-config:

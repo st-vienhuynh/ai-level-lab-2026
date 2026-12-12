@@ -5,7 +5,7 @@ ARG USERNAME=lab
 ARG USER_UID=1000
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip libzip-dev libicu-dev \
+    && apt-get install -y --no-install-recommends git unzip curl ca-certificates libzip-dev libicu-dev \
     && docker-php-ext-install pdo_mysql zip intl pcntl \
     && pecl install redis-6.1.0 \
     && docker-php-ext-enable redis \
@@ -16,5 +16,14 @@ COPY --from=ghcr.io/gitleaks/gitleaks:v8.30.1 /usr/bin/gitleaks /usr/local/bin/g
 
 RUN useradd --create-home --uid "${USER_UID}" --shell /bin/bash "${USERNAME}"
 
-WORKDIR /workspace
+# Claude Code runs inside the sandbox (pinned, no auto-update). Login happens
+# inside the container and is kept in the claude-config volume, never on the host.
+ARG CLAUDE_CODE_VERSION=2.1.335
+ENV DISABLE_AUTOUPDATER=1 \
+    PATH=/home/${USERNAME}/.local/bin:${PATH}
+
 USER ${USERNAME}
+RUN mkdir -p /home/${USERNAME}/.claude \
+    && curl -fsSL https://claude.ai/install.sh | bash -s ${CLAUDE_CODE_VERSION}
+
+WORKDIR /workspace
