@@ -7,6 +7,9 @@
 ## Plan
 <!-- Required for multi-file changes: files to change, interfaces touched, how to verify. Keep it to one screen. -->
 
+Approved by / date:
+Changes from plan: <!-- none, or what changed and when it was re-approved -->
+
 ## Evidence
 <!-- Measured results for this level (real numbers, not estimates). -->
 
