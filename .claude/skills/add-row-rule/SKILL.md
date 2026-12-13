@@ -5,7 +5,7 @@ description: Add or change a CSV row validation rule for the contact import (for
 
 # Add a row rule
 
-1. Ask for the exact rule if it is not stated: which column, what is valid, and the snake_case reason code for rejected rows.
+1. Before editing any file, check the request names the column, what is valid, and the snake_case reason code. If any is missing, stop and ask the user. Do not invent a reason code.
 2. Put fixed values (lengths, patterns, header columns) in `App\Support\ContactCsvSchema`; never inline them in the validator or service.
 3. Implement the check in `App\Services\ContactRowValidator::rejectReason()` as one small early return, keeping the existing order unless the user asks otherwise.
 4. A header change also updates `ContactCsvSchema::HEADER`, the row mapping in `CsvImportService`, the migration (via the `new-migration` skill) and README usage.
