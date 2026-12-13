@@ -19,7 +19,7 @@ Environment-dependent values go in `config/lab_import.php`; fixed CSV layout val
 ## Plan-first
 - Multi-file or unclear tasks: write the plan in plan mode (read-only) and wait for the owner's approval before editing. A diff you can state in one sentence skips this.
 - A plan fits one screen and names the files to change, the interfaces touched (signatures, config keys, columns, metadata shape) and how to verify. Ready means a reviewer can predict the diff; "refactor X" is not a plan.
-- The approved plan goes into the PR's Plan section. If the direction changes, stop, update the plan and get it re-approved before more code.
+- Plan files are written to `docs/plans/` (git-ignored, local only); give each a task name such as `l3-duplicate-email.md`. The approved plan is copied into the PR's Plan section. If the direction changes, stop, update the plan and get it re-approved before more code.
 
 ## MCP
 - `context7` (`.mcp.json`, remote, no API key): only for current docs of public libraries (Laravel, Pest, PHPStan…). Send only the library name and a generic question; never code, file contents or anything from this or any other project.

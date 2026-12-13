@@ -35,3 +35,6 @@ id_ed25519*
 credentials*.json
 .claude/settings.local.json
 /database/database.sqlite
+
+# Plan-mode plans: local only, the approved plan is copied into the PR
+/docs/plans/
