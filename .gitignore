@@ -38,3 +38,6 @@ credentials*.json
 
 # Plan-mode plans: local only, the approved plan is copied into the PR
 /docs/plans/
+
+# Task worktrees (L4), created by scripts/worktree-new.sh
+/.claude/worktrees/
