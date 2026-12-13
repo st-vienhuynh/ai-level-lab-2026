@@ -23,7 +23,7 @@ ENV DISABLE_AUTOUPDATER=1 \
     PATH=/home/${USERNAME}/.local/bin:${PATH}
 
 USER ${USERNAME}
-RUN mkdir -p /home/${USERNAME}/.claude \
+RUN mkdir -p /home/${USERNAME}/.claude /home/${USERNAME}/.cache/composer \
     && curl -fsSL https://claude.ai/install.sh | bash -s ${CLAUDE_CODE_VERSION}
 
 WORKDIR /workspace

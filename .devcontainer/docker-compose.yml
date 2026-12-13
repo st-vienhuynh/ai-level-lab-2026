@@ -13,13 +13,16 @@ services:
       - ..:/workspace:cached
       # Claude login for the agent inside the sandbox; stays in this volume.
       - claude-config:/home/lab/.claude
+      # Composer cache shared by every worktree, so installs are fast.
+      - composer-cache:/home/lab/.cache/composer
     environment:
       DB_CONNECTION: mysql
       DB_HOST: mysql
       DB_PORT: "3306"
-      DB_DATABASE: lab
       DB_USERNAME: lab
       DB_PASSWORD: lab
+      # DB_DATABASE comes from each checkout's .env: lab for the root, lab_<task> per worktree.
+      COMPOSER_CACHE_DIR: /home/lab/.cache/composer
       REDIS_HOST: redis
       QUEUE_CONNECTION: redis
       CACHE_STORE: redis
@@ -38,6 +41,7 @@ services:
       MYSQL_ROOT_PASSWORD: lab-root
     volumes:
       - mysql-data:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ulab", "-plab"]
       interval: 5s
@@ -50,3 +54,4 @@ services:
 volumes:
   mysql-data:
   claude-config:
+  composer-cache:
