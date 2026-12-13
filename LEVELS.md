@@ -16,3 +16,4 @@ One row per multi-file PR from L3 on. Targets: 100% with an approved plan, under
 
 | PR | Task | Plan approved before code | Design rounds |
 |---|---|---|---|
+| level/l3-plan-first | Reject duplicate emails in the import | Yes, plan mode, approved 2026-12-13 | 1 |

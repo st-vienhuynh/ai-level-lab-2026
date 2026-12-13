@@ -16,6 +16,8 @@ use Throwable;
 
 class CsvImportService
 {
+    private const string DUPLICATE_EMAIL = 'duplicate_email';
+
     public function __construct(
         private readonly ImportJobRepository $jobs,
         private readonly ContactRepository $contacts,
@@ -67,30 +69,79 @@ class CsvImportService
 
                 $reason = $this->validator->rejectReason($row);
                 if ($reason !== null) {
-                    $errors[] = ['line' => $line, 'reason' => $reason];
-                    Log::warning('import.row_rejected', ['job' => $job->uuid, 'line' => $line, 'reason' => $reason]);
+                    $this->reject($job, $errors, $line, $reason);
 
                     continue;
                 }
 
-                $buffer[] = ['name' => trim((string) $row[0]), 'email' => trim((string) $row[1])];
+                $buffer[] = [
+                    'line' => $line,
+                    'name' => trim((string) $row[0]),
+                    'email' => mb_strtolower(trim((string) $row[1])),
+                ];
                 if (count($buffer) >= $chunkSize) {
-                    $this->contacts->insertForJob($job->id, $buffer);
-                    $processed += count($buffer);
+                    $processed += $this->flushChunk($job, $buffer, $errors);
                     $buffer = [];
                 }
             }
 
-            $this->contacts->insertForJob($job->id, $buffer);
-            $processed += count($buffer);
+            $processed += $this->flushChunk($job, $buffer, $errors);
         } finally {
             fclose($stream);
         }
+
+        // Duplicates are found when a chunk is flushed, after later lines were validated.
+        usort($errors, fn (array $a, array $b): int => $a['line'] <=> $b['line']);
 
         return [
             'metrics' => ['total_rows' => $total, 'processed_rows' => $processed, 'failed_rows' => $total - $processed],
             'errors' => $errors,
         ];
+    }
+
+    /**
+     * Rejects rows whose email is already in contacts or earlier in this chunk
+     * (earlier chunks are already inserted), then inserts the rest.
+     *
+     * @param  list<array{line: int, name: string, email: string}>  $buffer
+     * @param  list<array{line: int, reason: string}>  $errors
+     * @return int rows inserted
+     */
+    private function flushChunk(ImportJob $job, array $buffer, array &$errors): int
+    {
+        if ($buffer === []) {
+            return 0;
+        }
+
+        $existing = array_flip($this->contacts->existingEmails(
+            array_values(array_unique(array_column($buffer, 'email'))),
+        ));
+
+        $seen = [];
+        $rows = [];
+        foreach ($buffer as $row) {
+            if (isset($existing[$row['email']]) || isset($seen[$row['email']])) {
+                $this->reject($job, $errors, $row['line'], self::DUPLICATE_EMAIL);
+
+                continue;
+            }
+
+            $seen[$row['email']] = true;
+            $rows[] = ['name' => $row['name'], 'email' => $row['email']];
+        }
+
+        $this->contacts->insertForJob($job->id, $rows);
+
+        return count($rows);
+    }
+
+    /**
+     * @param  list<array{line: int, reason: string}>  $errors
+     */
+    private function reject(ImportJob $job, array &$errors, int $line, string $reason): void
+    {
+        $errors[] = ['line' => $line, 'reason' => $reason];
+        Log::warning('import.row_rejected', ['job' => $job->uuid, 'line' => $line, 'reason' => $reason]);
     }
 
     /**
