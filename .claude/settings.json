@@ -21,5 +21,6 @@
       "Bash(gh secret:*)",
       "Bash(gh api:*)"
     ]
-  }
+  },
+  "plansDirectory": "docs/plans"
 }
